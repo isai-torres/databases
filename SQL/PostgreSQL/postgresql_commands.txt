@@ -6,7 +6,7 @@ I. PostgreSQL basic Terminal Commands:
 
   2. psql -U user -W --> runs PostgreSQL with a specific user (-U) and prompts for a password (-W). psql -U user -d database_name -W --> connects to a specific database.
 
-  3. GRANT ALL PRIVILEGES ON DATABASE database_name TO username; --> This command grants all privileges on a specific database to a user/role. To grant on all tables inside a schema (PostgreSQL's closest concept to MySQL's database_name.* on tables), use: GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO username; You can also target a single table: GRANT ALL PRIVILEGES ON table_name TO username;
+  3. GRANT ALL PRIVILEGES ON DATABASE database_name TO username; --> This command grants all privileges on a specific database to a user/role. To grant on all tables inside a schema use: GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO username; You can also target a single table: GRANT ALL PRIVILEGES ON table_name TO username;
 
   4. GRANT ALL PRIVILEGES ON DATABASE database_name TO username WITH GRANT OPTION; --> The "WITH GRANT OPTION" clause allows that user to grant the same privileges to other users. Same idea as MySQL, but there is no global *.* wildcard in PostgreSQL.
 
@@ -19,8 +19,19 @@ I. PostgreSQL basic Terminal Commands:
   |  INSERT        | Add new rows                                   |
   |  UPDATE        | Modify existing data                           |
   |  DELETE        | Remove rows                                    |
-  |  CREATE        | Create new tables, schemas, or databases       |
+  |  CREATE        | Create new tables, schemas                     |
   |  GRANT OPTION  | Allow user to grant their privileges to others |
+
+  | Letter  |	Privilege       |
+  | _______ | _______________ |
+  |  a	    | INSERT (append) |
+  |  r	    | SELECT (read)   |
+  |  w	    | UPDATE (write)  |
+  |  d	    | DELETE          |
+  |  D	    | TRUNCATE        |
+  |  x	    | REFERENCES      |
+  |  t	    | TRIGGER         |
+  |  m	    | MAINTAIN        |
 
   5. \l --> Show all databases (psql meta-command). Equivalent to MySQL's SHOW DATABASES;
 
@@ -36,9 +47,11 @@ I. PostgreSQL basic Terminal Commands:
 
   11. \d table_name --> Describe a table (see columns, types, and constraints).
 
-  12. SELECT usename, useconfig FROM pg_user; --> Shows all PostgreSQL users/roles. PostgreSQL has no per-user "host" column like mysql.user — instead, which hosts/IPs may connect is controlled separately in the pg_hba.conf file, not through SQL.
+  12. \q --> Exits psql and returns to the system terminal.
 
-  13. \q --> Exits psql and returns to the system terminal.
+  13. \du --> To see current users/roles and their privileges (superuser, create-db, etc.) in one table.
+
+  14. \dp table_name --> To see a specific table's privileges/grants.
 
 II. Check PostgreSQL status and more:
 
@@ -54,21 +67,33 @@ II. Check PostgreSQL status and more:
 
   6. sudo systemctl restart postgresql --> Restart PostgreSQL.
 
-III. Users (PostgreSQL calls them "roles"; a login-capable role behaves like a MySQL user):
+III. Users (PostgreSQL calls them "roles"):
 
-  1. CREATE USER username WITH PASSWORD 'your_password'; --> This command creates a new user. Unlike MySQL, PostgreSQL roles are not tied to a host by default — access from specific hosts is controlled in pg_hba.conf, not in the CREATE USER statement. (CREATE USER is shorthand for CREATE ROLE ... LOGIN.)
+  1. CREATE ROLE username WITH LOGIN PASSWORD 'your_password'; --> This command creates a new user. Unlike MySQL, PostgreSQL roles are not tied to a host by default — access from specific hosts is controlled in pg_hba.conf.
 
-  2. DROP USER username; --> Delete a user.
+  2. DROP ROLE username; --> Delete a user. It will fail if the role owns anything databases, tables, or other objects, or if it has active grants/dependencies.
 
-  3. ALTER USER username WITH PASSWORD 'new_password'; --> Change a user's password.
+  3. ALTER ROLE username WITH PASSWORD 'new_password'; --> Change a user's password.
 
-  4. ALTER USER old_username RENAME TO new_username; --> Rename a user/role.
+  4. ALTER ROLE old_username RENAME TO new_username; --> Rename a role.
 
-  5. REVOKE INSERT, UPDATE ON ALL TABLES IN SCHEMA public FROM username; --> Revoke privileges.
+  5. REVOKE INSERT, UPDATE ON ALL TABLES IN SCHEMA public FROM username; --> Revoke specific privileges on all tables.
 
-  6. ALTER USER username NOLOGIN;
-     ALTER USER username LOGIN; --> Lock/unlock an account (disable login without deleting it).
+  6. REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM username; Revoke all privileges.
 
-  7. \du --> To see current users/roles and their privileges (superuser, create-db, etc.) in one table.
+  7. REVOKE INSERT, UPDATE ON myapp_featuredb FROM username; --> Revoke specific privileges on a specific table.
 
-  8. \dp table_name --> To see a specific table's privileges/grants. Equivalent to MySQL's SHOW GRANTS FOR 'username'@'localhost'; (PostgreSQL shows grants per-object rather than per-user).
+  8. REVOKE ALL PRIVILEGES ON myapp_featuredb FROM username; --> Revoke all privileges on a specific table.
+
+  6. ALTER ROLE username NOLOGIN;
+     ALTER ROLE username LOGIN; --> Lock/unlock an account (disable login without deleting it).
+
+  7. CREATE DATABASE database_name OWNER username; --> Create a database with another user owner.
+
+  8. ALTER DATABASE database_name OWNER TO user_name; --> Change the database owner.
+
+  9. ALTER TABLE tablename OWNER TO isai; --> Change the table owner.
+
+  10. REASSIGN OWNED BY old_owner TO new_owner; --> Transfers ownership of all database objects currently owned by old_owner, tables, sequences, views, functions, schemas, and more to a new_owner in a single command, within the current database.
+
+  11. ALTER ROLE user_name WITH VALID UNTIL '2027-01-01'; --> Setting a password expiration for a specific role.

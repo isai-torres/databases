@@ -1,7 +1,7 @@
 I. How to create a table:
 
 	CREATE TABLE students (
-    student_id SERIAL PRIMARY KEY, --> also can use GENERATED ALWAYS AS IDENTITY instead of SEERIAL for "AUTO_INCREMENT".
+    student_id INT SERIAL PRIMARY KEY, --> (recommended) also can use GENERATED ALWAYS AS IDENTITY instead of SERIAL for "AUTO_INCREMENT".
     name VARCHAR(50) NOT NULL,
     surname VARCHAR(50) NOT NULL,
     age INT,
@@ -12,7 +12,7 @@ I. How to create a table:
 
   -- Secondary table related to students (student_id)
   CREATE TABLE ssn (
-    student_ssn_id SERIAL PRIMARY KEY,
+    student_ssn_id INT SERIAL PRIMARY KEY,
     ssn_number INT NOT NULL,
     student_id INT,
     UNIQUE(ssn_number),
