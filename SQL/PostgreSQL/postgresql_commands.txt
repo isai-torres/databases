@@ -4,7 +4,7 @@ I. PostgreSQL basic Terminal Commands:
 
   1. sudo -iu postgres psql --> runs PostgreSQL's interactive shell as the postgres superuser.
 
-  2. psql -U user -W --> runs PostgreSQL with a specific user (-U) and prompts for a password (-W). psql -U user -d database_name -W --> connects to a specific database.
+  2. psql -U user -W --> runs PostgreSQL with a specific user (-U), and prompts for a password (-W). psql -U user -d database_name -W --> connects to a specific database.
 
   3. GRANT ALL PRIVILEGES ON DATABASE database_name TO username; --> This command grants all privileges on a specific database to a user/role. To grant on all tables inside a schema use: GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO username; You can also target a single table: GRANT ALL PRIVILEGES ON table_name TO username;
 
