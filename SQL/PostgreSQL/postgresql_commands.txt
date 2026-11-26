@@ -2,7 +2,7 @@ Important: Some commands are specific to Arch Linux, but most should work on oth
 
 I. PostgreSQL basic Terminal Commands:
 
-  1. sudo -u postgres psql --> runs PostgreSQL's interactive shell as the postgres superuser.
+  1. sudo -iu postgres psql --> runs PostgreSQL's interactive shell as the postgres superuser.
 
   2. psql -U user -W --> runs PostgreSQL with a specific user (-U) and prompts for a password (-W). psql -U user -d database_name -W --> connects to a specific database.
 
